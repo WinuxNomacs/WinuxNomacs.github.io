@@ -15,7 +15,7 @@
 - What happens in Vegas, stays in Vegas... except herpes
 - Goonies never say die
 - How do you know so much about swallows?
-- Who's they? What the hell is an aluminum falcon?
+- Who's they?! What the hell is an aluminum falcon?!
 - Guys like you don't die on toilets
 - I'm too old for this shit
 - And please don't make the super suit green. Or animated!

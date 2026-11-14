@@ -2,7 +2,25 @@
 
 ## Phases (current and upcoming)
 
-- **Up next:** nothing planned; new requests go in `new.md`.
+- **Up next:** 1. A spinning GitHub coin beside the title
+
+## A spinning GitHub coin beside the title
+
+**Request** (user, 2026-11-14): the GitHub logo to the left of the W in the "Winux Nomacs" title at the top of
+the landing page, about a third larger than the letters, spinning like a 3D coin.
+
+**Builds on:** the title (`.line--top`, the `.banner-link` to the GitHub profile in `docs/index.html`, its silver,
+shine and raised `--metal` shadow in `docs/style.css`), which also moves to the top edge while touring.
+
+**Design:** GitHub's mark (the Octicons `mark-github` path, MIT; GitHub allows its logo to link to a GitHub
+profile) as inline SVG inside the link, hidden from screen readers so the link still reads "Winux Nomacs". A coin
+in CSS 3D: the mark on both faces, with thin ring layers between them for the edge, turned by `rotateY`. It
+grows and lifts with the title on hover, and stops facing forward under reduced motion.
+
+**Decided** (user, 2026-11-14):
+- **Spin:** steady and slow, one full turn about every 4 s.
+- **Colour:** GitHub's own white.
+- **Look:** a coin with a rim, so side-on it shows its thickness.
 
 ## Done
 

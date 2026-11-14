@@ -1602,17 +1602,19 @@
 
   let sunText = '', earthText = '', bodyText = '';
   // A body's distance from the Sun for the day, from its position (in AU): "X million miles", "(Y million km) from
-  // the Sun", in two parts so phones can put them on two lines.
-  // Webb's starts with its distance from the Earth.
+  // the Sun", in two parts so phones can put them on two lines. For any body but the Earth, its distance from the
+  // Earth comes first (Webb's rounded, "About ... miles"); the Sun's is followed by the centre of the Milky Way.
+  const big = (n) => (n < 1e9 ? (n / 1e6).toFixed(1) + ' million' : (n / 1e9).toFixed(2) + ' billion');
   function distanceParts(body) {
-    const b = solar.bodies[body], pos = b.true || b.pos;
+    const b = solar.bodies[body], pos = b.true || b.pos, earth = solar.bodies[3];
     const km = Math.hypot(...pos) * KM_PER_AU;
-    const big = (n) => (n < 1e9 ? (n / 1e6).toFixed(1) + ' million' : (n / 1e9).toFixed(2) + ' billion');
-    const parts = [`${big(km / KM_PER_MILE)} miles`, `(${big(km)} km) from the Sun`];
-    if (body !== WEBB) return parts;
-    const near = Math.hypot(...sub(pos, solar.bodies[3].pos)) * KM_PER_AU;
-    const miles = (Math.round(near / KM_PER_MILE / 10000) * 10000).toLocaleString('en-GB');
-    return [`About ${miles} miles`, `(${big(near)} km) from the Earth,`, ...parts];
+    const sunParts = [`${big(km / KM_PER_MILE)} miles`, `(${big(km)} km) from the Sun`];
+    if (body === 3) return sunParts;
+    const near = Math.hypot(...sub(pos, earth.true || earth.pos)) * KM_PER_AU;
+    const miles = body === WEBB ? `About ${(Math.round(near / KM_PER_MILE / 10000) * 10000).toLocaleString('en-GB')}`
+      : big(near / KM_PER_MILE);
+    const earthParts = [`${miles} miles`, `(${big(near)} km) from the Earth,`];
+    return [...earthParts, ...(body === 0 ? ['26,700 light-years from', 'the centre of the Milky Way'] : sunParts)];
   }
   const spans = (parts) => parts.flatMap((text, i) => [i ? ' ' : '', Object.assign(document.createElement('span'), { textContent: text })]);
   // Call after buildSolar(date).
@@ -1625,7 +1627,7 @@
     document.getElementById('earth-distance').replaceChildren(...spans(parts));
     const many = asteroids.drawn ? ` and ${asteroids.drawn.toLocaleString('en-GB')} asteroids` : '';
     noteText.textContent = `The planets${many} where they are on ${day}. Distances to scale; planets drawn larger. ` +
-                       'Pick one, or the Sun, to see its distance.';
+                       'Pick one, or the Sun, to see how far it is from the Earth and the Sun.';
   }
 
   // Picks a body (or picks it again to let go): its marker shows its name and distance. The Earth always has
@@ -1635,12 +1637,11 @@
     if (selected !== null) {
       const sun = selected === 0;
       const name = sun ? 'The Sun' : solar.bodies[selected].full || solar.bodies[selected].name;
-      const parts = sun ? ['26,700 light-years from the centre of the Milky Way'] : distanceParts(selected);
+      const parts = distanceParts(selected);
       document.getElementById('body-name').textContent = name;
       document.getElementById('body-distance').replaceChildren(...spans(parts));
       bodyMarker.classList.toggle('is-sun', sun);
-      bodyText = sun ? sunText.replace('about ', '') : `${name}, ${parts.join(' ').replace('About', 'about')}.`;
-      bodyMarker.classList.toggle('is-webb', selected === WEBB);
+      bodyText = `${name}, ${parts.join(' ').replace('About', 'about')}.`;
     }
     for (const { el, body: b } of labelEls) el.setAttribute('aria-pressed', String(b === selected));
     redraw();

@@ -26,8 +26,8 @@ scale; the planets are drawn larger.
 
 At the Earth, the camera slowly circles (about one turn in four minutes) round the point it looks at: the Sun when
 zoomed out, a point between the Sun and the Earth when close, so the Earth stays in view. Visitors can explore: the mouse wheel, a pinch or the "+"/"−" buttons zoom out to the whole solar
-system, past Neptune, and back in. Clicking or tapping the Sun or a planet, or its name, rings it and shows its
-distance: the Sun's from the centre of the Milky Way, a planet's from the Sun on that day. The names are buttons, so
+system, past Neptune, and back in. Clicking or tapping the Sun or a planet, or its name, rings it and shows how far
+it is from the Earth that day, and from the Sun (for the Sun itself, from the centre of the Milky Way). The names are buttons, so
 the keyboard reaches them too, and "+"/"−" keys zoom.
 
 Between Mars and Jupiter lies the asteroid belt: the 18,000 brightest asteroids, plus the 2,000 brightest of
@@ -40,7 +40,7 @@ Close to the Earth, a small gold point is the James Webb Space Telescope, with a
 the Sun–Earth L2 point, 1.5 million km beyond the Earth on the side away from the Sun, in a loop that takes about
 six months. That is too close to the Earth to see at this scale, so its place and loop are drawn further out. The
 loop is modelled: about Webb's size, at a made-up point along it. Picking Webb shows its distance from the Earth
-(say "about 1.5 million km") and from the Sun. Zoomed out, it fades into the Earth's dot.
+(say "about 1.5 million km"), rounded, and from the Sun. Zoomed out, it fades into the Earth's dot.
 
 The ring round the Earth beats in time with the head's heartbeat, resting while "You are here" is pointed at.
 Clicking the Earth (its dot or "You are here", at any zoom) flies on down to it: the planets fade and the dot

@@ -90,8 +90,9 @@ A static GitHub Pages site (<https://winuxnomacs.github.io/>): one page, plain H
   `WEBB_LOOP`, `WEBB_DAYS`, a made-up `WEBB_START`). Its `pos` is where it is drawn: `drawWebb()` sets it each frame
   further out from the Earth (`WEBB_PX` on screen, at most `WEBB_MAX` times), with its loop, and it fades out and
   can't be picked when that gap is too small. Its name button may go on its dot's left, or raised
-  (`.planet-label.is-left`, `.is-up`), to clear the Earth's label. Picked, its marker shows its distances from the
-  Earth and from the Sun (`distanceParts()`).
+  (`.planet-label.is-left`, `.is-up`), to clear the Earth's label. Picked, its marker shows its distance from the
+  Earth rounded, then from the Sun (`distanceParts()`, which gives every picked body but the Earth its distance
+  from the Earth first, the Sun's followed by the Milky Way's centre; `#body-distance` breaks after the first).
 - **Asteroids:** the asteroids section of `main.js` (after Webb) draws `docs/asteroids.bin` (made by
   `tools/make-asteroids.py` from NASA JPL's Small-Body Database, which documents the layout) in the solar system:
   `placeAsteroids()` (called by `buildSolar()`, and on load) moves each from the file's epoch to the date with

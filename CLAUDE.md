@@ -14,6 +14,10 @@ A static GitHub Pages site (<https://winuxnomacs.github.io/>): one page, plain H
   screen readers. `place()` sets each letter's `--x` and the slot's `--qw`, so one band of light (`--sweep`, shared with the banner's shine) can cross all the letters. `laser()` moves a `.laser` print head from letter to letter in step with the typing and aims an `.eye-beam` at it from the eye glow every frame (both skipped under reduced motion; the beam hides while touring), while each letter's `cool` animation fades its glow. Then it adds `is-out` so the quote floats away; a click on the quote while it is shown (`is-skippable`) ends
   that wait early (`skip`) and removes the laser. Its `CHAR_MS`, `FADE_MS` and `EXIT` constants must
   match the `animation-delay`, the animation and the transition in `style.css`.
+- **Title coin:** GitHub's mark (Octicons `mark-github`, inline SVG, `aria-hidden`) spins before the title inside
+  `.banner-link`: `.coin` turns by `rotateY` (`coin-spin`, 4 s), with a `.coin-face` on each side and seven `<i>`
+  rings between them (`--k`, thickness `--t`) for the edge. The link's `filter` doesn't flatten it, since the 3D
+  context starts at `.coin`.
 - **Motion:** every animation must stop under `prefers-reduced-motion: reduce` (in both `style.css` and
   `main.js`).
 - **Image:** `docs/assets/img/gargoyle-cutout-707.webp` and `-1414.webp` (for 2× screens) are the head with its

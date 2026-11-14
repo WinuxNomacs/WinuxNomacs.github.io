@@ -2,7 +2,20 @@
 
 ## Phases (current and upcoming)
 
-- **Up next:** nothing planned; new requests go in `new.md`.
+- **Up next:** the coin jumps when the title is clicked (below).
+
+## The coin jumps when the title is clicked
+
+**Request:** clicking the coin or the title makes the coin sparkle, jump up and spin like a coin from a
+platform game's question block; no sound. Builds on the spinning GitHub coin (Done).
+**Decided** (user, 2026-11-14):
+- **Click:** the jump plays first (about 0.8 s: the coin shoots up spinning fast, sparkles at the top, drops
+  back), then the browser goes to GitHub. Ctrl/Cmd-click, middle-click and the keyboard (Enter) open GitHub at
+  once, as before. Under reduced motion there is no jump: the link works as before.
+**Design:** `.coin.is-jump` swaps `coin-spin` for a `coin-jump` animation (rise and fall with a small landing
+bounce, three fast turns starting from the coin's current angle); sparkles are short-lived four-point stars
+burst round the coin's peak; a small click handler in `main.js`, before the WebGL check, so it works without
+WebGL.
 
 ## Done
 

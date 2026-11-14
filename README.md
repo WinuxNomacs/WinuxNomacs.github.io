@@ -45,7 +45,8 @@ loop is modelled: about Webb's size, at a made-up point along it. Picking Webb s
 The ring round the Earth beats in time with the head's heartbeat, resting while "You are here" is pointed at.
 Clicking the Earth (its dot or "You are here", at any zoom) flies on down to it: the planets fade and the dot
 grows into a realistic globe seen from space, turned as it is at that moment, so day and night fall where they
-really are, with city lights on the night side, clouds, and the glow of the air round its edge. The camera
+really are, with city lights on the night side, clouds, and the glow of the air round its edge. The caption above it gives the
+time the view shows and the Earth's distance from the Sun that day. The camera
 circles it slowly. The Moon is there too, in its real place and phase, its distance to scale, so it only comes into
 view now and then; a small ring and label mark it, with its phase (such as "Waxing crescent"), distance and how much is lit. Every 10–20 seconds a tiny rocket lifts off from a real launch
 site on the side facing you (Cape Canaveral, Vandenberg, Starbase, Kourou, Baikonur, Wenchang and others), its name

@@ -1100,7 +1100,7 @@ body {
     text-align: center;
   }
 
-  #earth-distance span, #body-distance span { display: block; }
+  #earth-distance span, #body-distance span, #globe-distance span { display: block; }
 
   .marker--earth .marker-label { text-align: center; }
   .marker--moon .marker-label { left: 0; top: 16px; }

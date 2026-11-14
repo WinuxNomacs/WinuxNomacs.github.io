@@ -6,6 +6,16 @@
 
 ## Done
 
+### The Earth's distance from the Sun in the globe's caption (2026-11-14)
+
+**Request:** below the time on the Earth up close, add the distance to the Sun.
+**Built** in `docs/index.html` (`#globe-distance` in `#globe-caption`), `docs/main.js` (`setDateTexts()` fills it,
+the same text as "You are here"; the status text adds it) and `docs/style.css` (two lines on phones, like the
+other distances).
+**Checked** in headless Chromium (scratch `gdist.js`) at 1100×750, 390×844 and with reduced motion: the caption
+reads "Day and night as they are at … your time" then "92.0 million miles (148.0 million km) from the Sun"; no
+console errors.
+
 ### Distances from the Earth for picked bodies (2026-11-14)
 
 **Request:** the selectable bodies other than the Earth also say how far they are from the Earth, as well as from

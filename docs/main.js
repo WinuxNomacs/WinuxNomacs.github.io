@@ -1600,7 +1600,7 @@
     return { name, el, body };
   });
 
-  let sunText = '', earthText = '', bodyText = '';
+  let sunText = '', earthText = '', bodyText = '', globeDistance = '';
   // A body's distance from the Sun for the day, from its position (in AU): "X million miles", "(Y million km) from
   // the Sun", in two parts so phones can put them on two lines. For any body but the Earth, its distance from the
   // Earth comes first (Webb's rounded, "About ... miles"); the Sun's is followed by the centre of the Milky Way.
@@ -1625,6 +1625,8 @@
     earthText = `You are here: the Earth, ${distance}, with the Sun and the planets where they are on ${day}.`;
     document.getElementById('earth-date').textContent = `The Earth, ${day}`;
     document.getElementById('earth-distance').replaceChildren(...spans(parts));
+    document.getElementById('globe-distance').replaceChildren(...spans(parts));
+    globeDistance = distance;
     const many = asteroids.drawn ? ` and ${asteroids.drawn.toLocaleString('en-GB')} asteroids` : '';
     noteText.textContent = `The planets${many} where they are on ${day}. Distances to scale; planets drawn larger. ` +
                        'Pick one, or the Sun, to see how far it is from the Earth and the Sun.';
@@ -1710,7 +1712,7 @@
       if (globeCaption.dataset.time !== time) {
         globeCaption.dataset.time = time;
         document.getElementById('globe-time').textContent = `Day and night as they are at ${time} your time`;
-        globeText = `The Earth now, with day and night as they are at ${time} your time.`;
+        globeText = `The Earth now, with day and night as they are at ${time} your time, ${globeDistance}.`;
       }
     }
     // "You are here" replaces the Earth's name, and the picked body's marker its own.

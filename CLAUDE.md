@@ -64,7 +64,8 @@ A static GitHub Pages site (<https://winuxnomacs.github.io/>): one page, plain H
   by Greenwich sidereal time; `moonPlace()` is the Astronomical Almanac's low-precision Moon. The tour section's
   `visit` (0..`EARTH_DIVE` s) runs the dive: `diveCamera()` carries on from the solar camera and ends over the
   visitor's time zone, then circles (`visit.turn`). The images (`assets/img/earth-*.webp`, `moon.webp`, made by
-  `tools/make-earth-images.js`) load when the tour reaches the Earth. "← Back" and Esc from there go back to the
+  `tools/make-earth-images.js`) load when the tour reaches the Earth. Its caption (`#globe-caption`) gives the time
+  (`#globe-time`) and the Earth's distance from the Sun (`#globe-distance`, set by `setDateTexts()`). "← Back" and Esc from there go back to the
   solar system (`leaveEarth()`). Its layer buttons (`#layers`, each a `data-layer` button with `aria-pressed`) set
   `layers[name].on`, remembered in `localStorage` (`layer-<name>`); `stepLayers()` fades `shown`, which the
   shaders use (`uCloudGain` for the clouds, the gain of the space junk).

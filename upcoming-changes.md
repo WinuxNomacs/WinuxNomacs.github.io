@@ -2,22 +2,24 @@
 
 ## Phases (current and upcoming)
 
-- **Up next:** the coin jumps when the title is clicked (below).
-
-## The coin jumps when the title is clicked
-
-**Request:** clicking the coin or the title makes the coin sparkle, jump up and spin like a coin from a
-platform game's question block; no sound. Builds on the spinning GitHub coin (Done).
-**Decided** (user, 2026-11-14):
-- **Click:** the jump plays first (about 0.8 s: the coin shoots up spinning fast, sparkles at the top, drops
-  back), then the browser goes to GitHub. Ctrl/Cmd-click, middle-click and the keyboard (Enter) open GitHub at
-  once, as before. Under reduced motion there is no jump: the link works as before.
-**Design:** `.coin.is-jump` swaps `coin-spin` for a `coin-jump` animation (rise and fall with a small landing
-bounce, three fast turns starting from the coin's current angle); sparkles are short-lived four-point stars
-burst round the coin's peak; a small click handler in `main.js`, before the WebGL check, so it works without
-WebGL.
+- **Up next:** nothing planned; new requests go in `new.md`.
 
 ## Done
+
+### The coin jumps when the title is clicked (2026-11-14)
+
+**Request:** clicking the coin or the title makes the coin sparkle, jump up and spin like a coin from a platform
+game's question block; no sound.
+**Decided** (user): the jump plays first (0.8 s), then the browser goes to GitHub; Ctrl/Cmd/Shift/Alt-click,
+middle-click, Enter and reduced motion go straight there.
+**Built** in `docs/style.css` (`.coin.is-jump`: `coin-hop` on `translate`, rising 1.5em, dropping back with a small
+bounce; `coin-whirl`, three turns from the current angle `--a0`, slowing; `--spin-delay` resumes the slow spin
+there; `.sparkle` gold four-point stars) and `docs/main.js` (the title coin section, before the WebGL check:
+`SPARKLES`, `COIN_JUMP_MS`; `pageshow` resets the coin when the visitor comes back).
+**Checked** in headless Chromium (scratch `jump.js`, GitHub answered locally) at 1100×750 and 390×844: frozen
+frames show the rise, the peak with eight gold sparkles, the fall and the bounce; a plain click (and a second one
+during the jump) goes to GitHub once the jump ends; coming back leaves the coin spinning slowly; Enter and reduced
+motion go straight there; Ctrl- and middle-clicks are not held back; no console errors.
 
 ### A spinning GitHub coin beside the title (2026-11-14)
 

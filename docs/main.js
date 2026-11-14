@@ -44,6 +44,57 @@
   }
 
   // ---------------------------------------------------------------------------
+  // The title's coin: a click makes it jump, spinning and sparkling, and then goes on to GitHub. Clicks that open
+  // a new tab or window, and Enter (a click with no pointer), go straight there, as does everything under reduced
+  // motion.
+  // ---------------------------------------------------------------------------
+  const bannerLink = document.querySelector('.banner-link');
+  const coin = bannerLink && bannerLink.querySelector('.coin');
+  const COIN_JUMP_MS = 800;  // coin-hop and coin-whirl in style.css
+  const COIN_SPIN_MS = 4000; // coin-spin
+  // Each sparkle's direction from the top of the jump (em) and its delay (s).
+  const SPARKLES = [[0, -1.3, 0.22], [1.1, -0.7, 0.25], [1.3, 0.4, 0.3], [0.6, 1.1, 0.34],
+    [-0.6, 1.1, 0.32], [-1.3, 0.4, 0.28], [-1.1, -0.7, 0.24], [0.2, 0.15, 0.36]];
+  let jumping = false;
+
+  function sparkle() {
+    const cx = coin.offsetLeft + coin.offsetWidth / 2, cy = coin.offsetTop + coin.offsetHeight / 2;
+    for (const [dx, dy, d] of SPARKLES) {
+      const s = document.createElement('span');
+      s.className = 'sparkle';
+      s.setAttribute('aria-hidden', 'true');
+      s.style.cssText = `--cx:${cx}px;--cy:${cy}px;--dx:${dx}em;--dy:${dy}em;--d:${d}s`;
+      s.addEventListener('animationend', () => s.remove());
+      bannerLink.appendChild(s);
+    }
+  }
+
+  if (coin && !reduced) {
+    bannerLink.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.detail === 0) return;
+      e.preventDefault();
+      if (jumping) return;
+      jumping = true;
+      // Start the jump from the coin's angle now, and pick the slow spin up there afterwards.
+      const spin = coin.getAnimations().find((a) => a.animationName === 'coin-spin');
+      const turn = (spin && spin.effect.getComputedTiming().progress) || 0;
+      coin.style.setProperty('--a0', turn * 360 + 'deg');
+      coin.style.setProperty('--spin-delay', -turn * COIN_SPIN_MS + 'ms');
+      coin.classList.add('is-jump');
+      sparkle();
+      setTimeout(() => { window.location.href = bannerLink.href; }, COIN_JUMP_MS);
+    });
+    coin.addEventListener('animationend', (e) => {
+      if (e.animationName === 'coin-whirl') coin.classList.remove('is-jump');
+    });
+    // Coming back to the page from GitHub (the browser may restore it as it was left).
+    window.addEventListener('pageshow', () => {
+      jumping = false;
+      coin.classList.remove('is-jump');
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // The Milky Way: tens of thousands of glowing points drawn with WebGL, turning slowly
   // behind the head. Seen tilted (about 30° above the disc) and slightly rolled.
   // Its layout follows the measured one (1 unit = 1.36 kpc, about 4,400 light-years): a bar about 4.6 kpc

@@ -81,6 +81,7 @@ body {
 
 /* The banner links to GitHub but still reads as a title: no underline, a slight brighten on hover. */
 .banner-link {
+  position: relative; /* for the coin's sparkles */
   display: inline-block;
   text-decoration: none;
   border-radius: 4px;
@@ -107,7 +108,8 @@ body {
   margin-right: 0.35em;
   vertical-align: -0.3em;
   transform-style: preserve-3d;
-  animation: coin-spin 4s linear infinite;
+  /* --spin-delay (set by main.js) picks the spin up at the angle a jump ended on. */
+  animation: coin-spin 4s linear var(--spin-delay, 0s) infinite;
 }
 
 .coin-face,
@@ -142,6 +144,49 @@ body {
 @keyframes coin-spin {
   from { transform: perspective(12em) rotateY(0deg); }
   to   { transform: perspective(12em) rotateY(360deg); }
+}
+
+/* Clicked, the coin jumps like one knocked out of a block in a platform game (main.js adds is-jump, then goes on
+   to GitHub): it shoots up, hangs, drops back with a little bounce, spinning three fast turns from the angle it
+   was at (--a0) and slowing as it lands. The hop uses `translate`, so it adds to the spin's `transform`.
+   0.8 s, as COIN_JUMP_MS in main.js. */
+.coin.is-jump {
+  animation: coin-hop 0.8s linear, coin-whirl 0.8s cubic-bezier(0.25, 0.6, 0.4, 1);
+}
+
+@keyframes coin-hop {
+  0%   { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  38%  { translate: 0 -1.5em; animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4); }
+  72%  { translate: 0 0; animation-timing-function: ease-out; }
+  84%  { translate: 0 -0.22em; animation-timing-function: ease-in; }
+  100% { translate: 0 0; }
+}
+
+@keyframes coin-whirl {
+  from { transform: perspective(12em) rotateY(var(--a0, 0deg)); }
+  to   { transform: perspective(12em) rotateY(calc(var(--a0, 0deg) + 1080deg)); }
+}
+
+/* The sparkles: four-point stars burst out round the top of the jump (main.js places them at the coin's
+   centre, --cx/--cy, each with its own direction --dx/--dy and delay --d), flash and fade. */
+.sparkle {
+  position: absolute;
+  left: var(--cx);
+  top: var(--cy);
+  width: 0.6em;
+  height: 0.6em;
+  margin: -0.3em 0 0 -0.3em;
+  background: radial-gradient(#fffbea 12%, #ffd75e 40%, #f0a020 75%);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  pointer-events: none;
+  opacity: 0;
+  animation: sparkle 0.55s ease-out var(--d) both;
+}
+
+@keyframes sparkle {
+  0%   { opacity: 1; transform: translate(0, -1.5em) scale(0) rotate(0deg); }
+  35%  { opacity: 1; transform: translate(calc(var(--dx) * 0.7), calc(-1.5em + var(--dy) * 0.7)) scale(1.1) rotate(45deg); }
+  100% { opacity: 0; transform: translate(var(--dx), calc(-1.5em + var(--dy))) scale(0) rotate(120deg); }
 }
 
 @keyframes gleam {

@@ -818,8 +818,8 @@ body {
   translate: calc(-100% - 2 * (10px - 0.35em)) calc(-50% - 2px);
 }
 
-/* Webb's distances from the Earth and from the Sun go on two lines. */
-.marker--body.is-webb #body-distance span:nth-of-type(2)::after {
+/* A picked body's distances from the Earth and from the Sun (or the Milky Way's centre) go on two lines. */
+#body-distance span:nth-of-type(2)::after {
   content: '';
   display: block;
 }

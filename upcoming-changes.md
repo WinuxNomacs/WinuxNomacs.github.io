@@ -6,6 +6,20 @@
 
 ## Done
 
+### Distances from the Earth for picked bodies (2026-11-14)
+
+**Request:** the selectable bodies other than the Earth also say how far they are from the Earth, as well as from
+the Sun.
+**Decided** (Claude, a small change): in the solar system, the Sun, the planets, Ceres, Pallas, Vesta and Webb
+show their distance from the Earth for the day first, then from the Sun (the Sun: from the centre of the Milky
+Way), each on its own line; Webb's Earth distance stays rounded. The Moon and the ISS, at the Earth up close,
+already give their distance from the Earth and are unchanged.
+**Built** in `docs/main.js` (`distanceParts()`, `select()`, the note's wording) and `docs/style.css` (the line break
+after the Earth distance, for every pick).
+**Checked** in headless Chromium (scratch `edist.js`) at 1100×750 and 390×844: each name button's marker and the
+status text read right (e.g. Venus 49.3 million km from the Earth just after its inferior conjunction); the Sun's
+and Webb's four-line labels fit on the phone; no console errors.
+
 ### The coin jumps when the title is clicked (2026-11-14)
 
 **Request:** clicking the coin or the title makes the coin sparkle, jump up and spin like a coin from a platform

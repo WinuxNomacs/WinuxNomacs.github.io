@@ -95,6 +95,55 @@ body {
   transition: filter 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.25);
 }
 
+/* GitHub's mark beside the title, a third larger than the letters, spinning like a coin: a white face on each
+   side (each over a dark disc, which shows through the mark's cut-out cat) and seven grey rings between them
+   for the edge, so side-on it shows its thickness. One turn every 4 s. GitHub's own mark (Octicons, MIT). */
+.coin {
+  --t: 0.12em; /* thickness */
+  position: relative;
+  display: inline-block;
+  width: 1.33em;
+  height: 1.33em;
+  margin-right: 0.35em;
+  vertical-align: -0.3em;
+  transform-style: preserve-3d;
+  animation: coin-spin 4s linear infinite;
+}
+
+.coin-face,
+.coin i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.coin-face {
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+  background: radial-gradient(#24292f 69%, transparent 70%);
+  transform: translateZ(calc(var(--t) / 2));
+  backface-visibility: hidden;
+}
+
+.coin-face--back {
+  transform: rotateY(180deg) translateZ(calc(var(--t) / 2));
+}
+
+.coin i {
+  border: 0.07em solid #c9ced6;
+  transform: translateZ(calc(var(--t) * (var(--k) / 8 - 0.5)));
+}
+
+.coin i:nth-child(even) {
+  border-color: #9aa1ab;
+}
+
+@keyframes coin-spin {
+  from { transform: perspective(12em) rotateY(0deg); }
+  to   { transform: perspective(12em) rotateY(360deg); }
+}
+
 @keyframes gleam {
   0%, 55%   { background-position: 100% 0, 0 0; }
   80%, 100% { background-position: 0% 0, 0 0; }
@@ -1032,7 +1081,7 @@ body {
   .eye-glow { opacity: 0.5; }
   .tilt { transform: none; }
   .quote, .quote.is-out { transform: none; filter: var(--metal); }
-  .banner-link, .quote { animation: none; }
+  .banner-link, .quote, .coin { animation: none; }
   .banner-link:hover, .banner-link:focus-visible { transform: none; }
   .laser, .eye-beam { display: none; }
 }

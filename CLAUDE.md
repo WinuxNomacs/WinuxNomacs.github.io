@@ -17,7 +17,11 @@ A static GitHub Pages site (<https://winuxnomacs.github.io/>): one page, plain H
 - **Title coin:** GitHub's mark (Octicons `mark-github`, inline SVG, `aria-hidden`) spins before the title inside
   `.banner-link`: `.coin` turns by `rotateY` (`coin-spin`, 4 s), with a `.coin-face` on each side and seven `<i>`
   rings between them (`--k`, thickness `--t`) for the edge. The link's `filter` doesn't flatten it, since the 3D
-  context starts at `.coin`.
+  context starts at `.coin`. A plain click on the link makes it jump (the title coin section of `main.js`, before
+  the WebGL check): `is-jump` swaps the spin for `coin-hop` (on `translate`) and `coin-whirl` from the current
+  angle (`--a0`), `.sparkle` stars burst round the peak, and after `COIN_JUMP_MS` (matching the CSS) the page goes
+  to GitHub. Modified or middle clicks, Enter (`detail` 0) and reduced motion go straight there. Playwright checks
+  of the jump must hold back that redirect.
 - **Motion:** every animation must stop under `prefers-reduced-motion: reduce` (in both `style.css` and
   `main.js`).
 - **Image:** `docs/assets/img/gargoyle-cutout-707.webp` and `-1414.webp` (for 2× screens) are the head with its

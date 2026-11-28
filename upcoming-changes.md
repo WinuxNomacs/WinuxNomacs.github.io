@@ -6,6 +6,13 @@
 
 ## Done
 
+### Data refresh (2026-11-28)
+
+`docs/junk.bin` remade from CelesTrak's downloads of 28 November (35,549 objects, elements of 03:26 UTC); checked at
+the Earth up close in headless Chromium, no console errors. `docs/asteroids.bin` came out byte-identical: JPL's
+Small-Body Database still gives its elements at the same epoch (JD 2461200.5, 9 June 2026), so there was nothing
+new to take.
+
 ### The Earth's distance from the Sun in the globe's caption (2026-11-14)
 
 **Request:** below the time on the Earth up close, add the distance to the Sun.

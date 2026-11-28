@@ -1198,7 +1198,7 @@
   // Earth, the Earth's disc is masked out of it, so it passes behind the globe; in the Earth's shadow it is dimmed.
   // Each time it is turned on, on each visit to the Earth and when the window is resized, it gets a new orbit.
   // Under reduced motion it stands still, on one frame.
-  const CHIMP_FRAME = [333, 357], CHIMP_FRAMES = 30, CHIMP_COLS = 6, CHIMP_FPS = 10; // match tools/make-chimp.js
+  const CHIMP_FRAME = [335, 358], CHIMP_FRAMES = 30, CHIMP_COLS = 6, CHIMP_FPS = 10; // match tools/make-chimp.js
   const CHIMP_LAP = 90;           // seconds
   const CHIMP_HEIGHT = 0.45;      // its height in Earth radii (a cartoon, far bigger than life)
   const CHIMP_ORBIT = [1.5, 2.5]; // its nearest and farthest from the Earth's centre, in Earth radii, before fitting

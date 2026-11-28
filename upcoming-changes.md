@@ -6,6 +6,20 @@
 
 ## Done
 
+### Fix: the astronaut chimp lost part of his face (2026-11-28)
+
+**Bug** (user): in the frames where the chimp turns his head (13 to 23 of 30), the grey fur on one side of his face
+was cut away with the background. The fur is the same grey as the checkerboard's light squares, and the line round
+his face is too faint there to stop the fill.
+**Fixed** in `tools/make-chimp.js`: it now rebuilds the checkerboard as it would be with no chimp (each row's greys
+and pattern measured in the empty strip at the left, each column's along the bottom rows) and removes only pixels
+matching it; rows where the pattern doesn't hold (part of the lighter band, checked against the strip at the
+right) fall back to any mid-grey, and enclosed patches are judged only where it holds. The frames grew to 335x358,
+so `CHIMP_FRAME` in `docs/main.js` changed with them.
+**Checked:** every frame's head, and all 30 frames whole, over magenta and yellow (fur, neck ring and cuffs intact,
+no checkerboard left; frame 23 is a blurred cross-fade in the GIF itself); on the page with the browser-check
+skill, no console errors.
+
 ### An astronaut chimp orbiting the Earth up close (2026-11-28)
 
 **Request:** at the Earth up close, an "Astronaut" button; the animated astronaut chimp (a GIF the user supplied,

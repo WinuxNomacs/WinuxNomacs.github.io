@@ -81,7 +81,8 @@ A static GitHub Pages site (<https://winuxnomacs.github.io/>): one page, plain H
   of the file, since the page draws its own ISS.
 - **Astronaut:** the astronaut section of `main.js` (after the space junk) floats `#astronaut`, a DOM element
   over the canvas showing `docs/assets/img/chimp-sprite.webp` (made by `tools/make-chimp.js`, which cuts the
-  checkerboard painted into the original GIF out of its frames; `CHIMP_FRAME`, `CHIMP_FRAMES`, `CHIMP_COLS` must
+  checkerboard painted into the original GIF out of its frames by rebuilding it pixel by pixel, since the chimp's
+  fur is the same grey; `CHIMP_FRAME`, `CHIMP_FRAMES`, `CHIMP_COLS` must
   match what it prints) round the Earth up close while its layer button (`data-layer="astronaut"`,
   `data-default="off"`) is on. Its orbit is random, set in the camera's axes and shrunk until it fits on screen
   (`newChimpOrbit()`); its scale follows its depth, a CSS mask cuts the Earth's disc out of it when it is farther

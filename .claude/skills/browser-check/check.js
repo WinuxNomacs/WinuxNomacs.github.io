@@ -7,8 +7,10 @@
 //   --view desk|phone             1100x750 (default) or 390x844
 //   --reduced                     emulate "reduce motion"
 //   --pick "Mars,Sun,James Webb"  at the solar stage, pick each body by its name button ("all" for every one)
+//   --click "<selector>"          at the stage, click this (e.g. '[data-layer="astronaut"]'); repeatable
 //   --eval "<expression>"         evaluate in the page at the end and print the result
 //   --wait <seconds>              extra time before the final screenshot (default 0)
+//   --frames <n>                  take n screenshots, --wait seconds apart (default 1)
 //   --port <n>                    port for the check's own server (default 8766)
 //
 // It serves docs/ itself (python3 -m http.server on --port) and stops that server when done. Requests to
@@ -23,9 +25,11 @@ const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i 
 const out = opt('out');
 const stage = opt('stage', 'landing'), view = opt('view', 'desk'), port = Number(opt('port', 8766));
 const reduced = args.includes('--reduced'), pick = opt('pick'), expr = opt('eval'), extra = Number(opt('wait', 0));
+const clicks = args.flatMap((a, i) => (a === '--click' ? [args[i + 1]] : [])), frames = Number(opt('frames', 1));
 if (!out || !['landing', 'solar', 'globe'].includes(stage) || !['desk', 'phone'].includes(view)) {
   console.error('usage: node check.js --out <folder> [--stage landing|solar|globe] [--view desk|phone] ' +
-                '[--reduced] [--pick "Mars,Sun"|all] [--eval "<expr>"] [--wait <s>] [--port <n>]');
+                '[--reduced] [--pick "Mars,Sun"|all] [--click "<selector>"] [--eval "<expr>"] [--wait <s>] ' +
+                '[--frames <n>] [--port <n>]');
   process.exit(2);
 }
 const { chromium } = require(process.env.PW || 'playwright');
@@ -103,9 +107,16 @@ async function serverUp(url) {
       console.log('globe: status', JSON.stringify(await status()));
     }
 
-    if (extra) await sleep(extra * 1000);
-    if (expr) console.log('eval', JSON.stringify(await p.evaluate(expr)));
-    if (stage === 'globe' || extra) await shot(stage === 'globe' ? 'globe' : `${stage}-later`);
+    for (const sel of clicks) {
+      await p.locator(sel).click({ force: true });
+      console.log('clicked', sel);
+      await sleep(500);
+    }
+    for (let i = 0; i < frames; i++) {
+      if (extra) await sleep(extra * 1000);
+      if (expr) console.log('eval', JSON.stringify(await p.evaluate(expr)));
+      if (stage === 'globe' || extra || clicks.length) await shot(`${stage === 'globe' ? 'globe' : `${stage}-later`}${frames > 1 ? `-${i}` : ''}`);
+    }
   } catch (e) {
     failed = true;
     console.log('FAILED:', e.message.split('\n')[0]);

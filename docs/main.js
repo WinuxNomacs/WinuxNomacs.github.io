@@ -731,18 +731,20 @@
 
   const globe = { loading: false, ready: false, tex: {} };
   // The Earth up close's layer buttons (#layers): each layer is on or off (remembered in this browser where it
-  // can be) and fades between them (shown, 0..1; stepped in the frame loop).
+  // can be; until then on, or off for data-default="off") and fades between them (shown, 0..1; stepped in the
+  // frame loop). A layer's onchange, if set, runs when its button turns it on or off.
   const layers = {};
   for (const el of document.querySelectorAll('#layers [data-layer]')) {
     const name = el.dataset.layer, key = `layer-${name}`;
-    let on = true;
-    try { on = localStorage.getItem(key) !== 'off'; } catch (e) { /* no storage: on */ }
+    let on = el.dataset.default !== 'off';
+    try { const saved = localStorage.getItem(key); if (saved) on = saved === 'on'; } catch (e) { /* no storage */ }
     const layer = layers[name] = { el, on, shown: on ? 1 : 0 };
     el.setAttribute('aria-pressed', String(on));
     el.addEventListener('click', () => {
       layer.on = !layer.on;
       el.setAttribute('aria-pressed', String(layer.on));
       try { localStorage.setItem(key, layer.on ? 'on' : 'off'); } catch (e) { /* not remembered */ }
+      if (layer.onchange) layer.onchange();
       if (reduced) { layer.shown = layer.on ? 1 : 0; draw(0); }
     });
   }
@@ -1189,6 +1191,114 @@
   }
 
   // ---------------------------------------------------------------------------
+  // The astronaut chimp at the Earth up close, when its layer button is on: an animated sprite (a DOM element over
+  // the canvas, docs/assets/img/chimp-sprite.webp, made by tools/make-chimp.js) on a random orbit round the Earth,
+  // CHIMP_LAP seconds a lap, its size set by its distance from the camera. The orbit is set in the camera's axes,
+  // so it turns with the camera as that circles, and is shrunk until the whole of it fits on the screen. Behind the
+  // Earth, the Earth's disc is masked out of it, so it passes behind the globe; in the Earth's shadow it is dimmed.
+  // Each time it is turned on, on each visit to the Earth and when the window is resized, it gets a new orbit.
+  // Under reduced motion it stands still, on one frame.
+  const CHIMP_FRAME = [333, 357], CHIMP_FRAMES = 30, CHIMP_COLS = 6, CHIMP_FPS = 10; // match tools/make-chimp.js
+  const CHIMP_LAP = 90;           // seconds
+  const CHIMP_HEIGHT = 0.45;      // its height in Earth radii (a cartoon, far bigger than life)
+  const CHIMP_ORBIT = [1.5, 2.5]; // its nearest and farthest from the Earth's centre, in Earth radii, before fitting
+  const CHIMP_LOWEST = 1.3;       // no orbit is shrunk to come nearer the Earth's centre than this
+  const CHIMP_MARGIN = 8;         // px it keeps from the screen's edges
+  const chimpEl = document.getElementById('astronaut');
+  const chimp = { ready: false, loading: false, orbit: null };
+  const CHIMP_BOX = [CHIMP_FRAME[0] / 2, CHIMP_FRAME[1] / 2]; // its element's size in px before scaling
+  chimpEl.style.width = `${CHIMP_BOX[0]}px`;
+  chimpEl.style.height = `${CHIMP_BOX[1]}px`;
+  chimpEl.style.backgroundSize = `${CHIMP_COLS * 100}% ${Math.ceil(CHIMP_FRAMES / CHIMP_COLS) * 100}%`;
+
+  // Where an orbit puts it at phase u (radians), from the Earth's centre in Earth radii and the drawing's axes.
+  function chimpOn(o, u, cam) {
+    const sma = (o.near + o.far) / 2, e = (o.far - o.near) / (o.far + o.near);
+    const r = (sma * (1 - e * e)) / (1 + e * Math.cos(u));
+    const c = add(scale(o.a, r * Math.cos(u)), scale(o.b, r * Math.sin(u))); // in the camera's axes
+    return add(add(scale(cam.right, c[0]), scale(cam.up, c[1])), scale(cam.back, c[2]));
+  }
+  // Its scale (of CHIMP_BOX) and place on screen at q, or null behind the camera.
+  function chimpOnScreen(q, cam, view) {
+    const v = sub(q, view.eye), xy = view.screen(v), w = -dot(v, cam.back);
+    if (!xy) return null;
+    const k = Math.min(0.45 * Math.min(innerWidth, innerHeight), (CHIMP_HEIGHT * proj.fy * innerHeight) / 2 / w);
+    return { xy, v, k: k / CHIMP_BOX[1] };
+  }
+  // A new random orbit: an ellipse round the Earth's centre, nearest and farthest within CHIMP_ORBIT, tilted any
+  // way (its pole uniform over the sphere), starting anywhere along it, then shrunk until all of it is on screen
+  // for this camera. A tilt that would have to come nearer than CHIMP_LOWEST is tried again (the best of 20 kept).
+  function newChimpOrbit(t, cam, view) {
+    let best = null;
+    for (let i = 0; i < 20; i++) {
+      const z = 2 * Math.random() - 1, lon = 2 * Math.PI * Math.random(), s = Math.sqrt(1 - z * z);
+      const pole = [s * Math.cos(lon), s * Math.sin(lon), z];
+      const a = norm(cross(pole, Math.abs(pole[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), b = cross(pole, a);
+      const near = CHIMP_ORBIT[0] + Math.random() * (CHIMP_ORBIT[1] - CHIMP_ORBIT[0]) * 0.7;
+      const o = { a, b, near, far: near + Math.random() * (CHIMP_ORBIT[1] - near) };
+      // Shrink by 3% at a time until every point along it, sprite and all, is inside the margins.
+      const fits = () => {
+        for (let j = 0; j < 48; j++) {
+          const at = chimpOnScreen(chimpOn(o, (j / 48) * 2 * Math.PI, cam), cam, view);
+          if (!at) return false;
+          const hw = (at.k * CHIMP_BOX[0]) / 2 + CHIMP_MARGIN, hh = (at.k * CHIMP_BOX[1]) / 2 + CHIMP_MARGIN;
+          if (at.xy[0] < hw || at.xy[0] > innerWidth - hw || at.xy[1] < hh || at.xy[1] > innerHeight - hh) return false;
+        }
+        return true;
+      };
+      while (!fits() && o.near * 0.97 >= CHIMP_LOWEST) { o.near *= 0.97; o.far *= 0.97; }
+      const ok = fits();
+      if (!best || (ok && !best.ok) || (ok === best.ok && o.far > best.o.far)) best = { o, ok };
+      if (ok && i >= 4) break; // a few that fit, keeping the roomiest
+    }
+    chimp.orbit = { ...best.o, start: t - Math.random() * CHIMP_LAP };
+  }
+  addEventListener('resize', () => { chimp.orbit = null; });
+  function loadChimp() {
+    if (chimp.loading) return;
+    chimp.loading = true;
+    const img = new Image();
+    img.onload = () => { chimpEl.style.backgroundImage = `url(${img.src})`; chimp.ready = true; redraw(); };
+    img.src = 'assets/img/chimp-sprite.webp';
+  }
+  layers.astronaut.onchange = () => { if (layers.astronaut.on) { chimp.orbit = null; loadChimp(); } };
+
+  // Places the chimp for this frame; gain (0..1) fades it as the camera arrives and leaves (its orbit is made
+  // once the camera is nearly there, so it fits the view it will have).
+  function drawChimp(cam, t, gain) {
+    const shown = gain * layers.astronaut.shown;
+    if (layers.astronaut.on) loadChimp();
+    const view = earthView(cam), { eye, screen } = view;
+    if (shown <= 0 || !chimp.ready) { chimpEl.style.opacity = '0'; return; }
+    if (!chimp.orbit) newChimpOrbit(t, cam, view);
+    const o = chimp.orbit, q = chimpOn(o, 2 * Math.PI * (((t - o.start) / CHIMP_LAP) % 1), cam);
+    const at = chimpOnScreen(q, cam, view);
+    if (!at) { chimpEl.style.opacity = '0'; return; }
+    const { xy, v, k } = at;
+    // Its frame, as a background position (percentages of the room left over).
+    const f = reduced ? 0 : Math.floor(t * CHIMP_FPS) % CHIMP_FRAMES, rows = Math.ceil(CHIMP_FRAMES / CHIMP_COLS);
+    chimpEl.style.backgroundPosition = `${((f % CHIMP_COLS) / (CHIMP_COLS - 1)) * 100}% ` +
+                                       `${(Math.floor(f / CHIMP_COLS) / (rows - 1)) * 100}%`;
+    chimpEl.style.transform = `translate(${xy[0] - CHIMP_BOX[0] / 2}px, ${xy[1] - CHIMP_BOX[1] / 2}px) scale(${k})`;
+    // Farther than where the sight lines graze the Earth, it can be behind it: cut the Earth's disc out of it.
+    // The disc: the Earth's centre on screen, and its radius from a point on the rim of what the camera sees.
+    const D2 = dot(eye, eye), toE = scale(eye, -1);
+    if (dot(v, v) > D2 - 1) {
+      const c = screen(toE), up = norm(sub(cam.up, scale(toE, dot(cam.up, toE) / D2)));
+      const rim = screen(add(scale(toE, 1 - 1 / D2), scale(up, Math.sqrt(1 - 1 / D2))));
+      const R = c && rim ? Math.hypot(rim[0] - c[0], rim[1] - c[1]) : 0;
+      const cx = (c[0] - xy[0]) / k + CHIMP_BOX[0] / 2, cy = (c[1] - xy[1]) / k + CHIMP_BOX[1] / 2, r = R / k;
+      chimpEl.style.maskImage = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${r}px, #000 ${r + 1 / k}px)`;
+    } else chimpEl.style.maskImage = 'none';
+    // Dimmed inside the Earth's shadow, like the ISS.
+    const sun = norm(solar.bodies[3].pos.map((x) => -x)), along = dot(q, sun);
+    const off = Math.hypot(...sub(q, scale(sun, along)));
+    const lit = along > 0 ? 1 : Math.min(1, Math.max(0, (off - 1) / 0.05));
+    chimpEl.style.filter = lit < 1 ? `brightness(${(0.25 + 0.75 * lit).toFixed(2)})` : 'none';
+    chimpEl.style.opacity = shown.toFixed(3);
+  }
+
+  // ---------------------------------------------------------------------------
   // The James Webb Space Telescope in the solar system view. It circles the Sun–Earth L2 point, about 1.5 million km
   // beyond the Earth on the side away from the Sun, in a halo loop that takes about six months, so it goes round
   // the Sun with the Earth. The loop here is modelled: about the size NASA gives (its long way about as long as
@@ -1466,6 +1576,8 @@
   }
   const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const scale = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
@@ -1672,6 +1784,7 @@
     visit.goal = 1;
     loadJunk();
     junk.start = 0; // the objects start from their true places now
+    chimp.orbit = null; // a new orbit for the astronaut each visit
     back.focus({ preventScroll: true });
     if (reduced) { visit.t = EARTH_DIVE; draw(0); } else kick();
   }
@@ -1930,11 +2043,14 @@
       if (p > 0 && globe.ready) drawJunk(cam, view, t, part(p, 0.85, 0.15) * layers.junk.shown);
       if (p > 0 && globe.ready) drawIss(cam, view, t, part(p, 0.85, 0.15));
       else issMarker.classList.remove('is-shown');
+      if (p > 0 && globe.ready) drawChimp(cam, t, part(p, 0.85, 0.15));
+      else chimpEl.style.opacity = '0';
     }
     // Out of the solar system: no comet, and the first one comes a few seconds after arriving again.
     if (solarFade === 0) { sky.comet = null; sky.next = t + 2 + Math.random() * 3; }
     labels.style.opacity = (solarFade * solarDim).toFixed(3);
     if (solarFade === 0) [moonMarker, launchSite, issMarker].forEach((m) => m.classList.remove('is-shown'));
+    if (solarFade === 0) chimpEl.style.opacity = '0';
     frame = reduced ? null : requestAnimationFrame(draw);
   }
 

@@ -42,6 +42,19 @@ body {
   pointer-events: none;
 }
 
+/* The astronaut chimp at the Earth up close: main.js sets its size, sprite frame, place, scale and mask. */
+.astronaut {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
 .stage {
   position: relative;
   z-index: 1;

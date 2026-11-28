@@ -27,8 +27,10 @@ Options:
 - `--reduced`: "reduce motion" on (the tour cuts instead of flying; nothing should animate).
 - `--pick "Mars,Sun,James Webb"` or `--pick all`: at the solar stage, pick each body by its name button and print
   its marker text and the screen-reader status. A wrong name lists the real ones.
+- `--click "<selector>"`: at the stage, click this (a layer button, a label); repeat it for several clicks.
 - `--eval "<expression>"`: print a value from the page at the end (a class, a computed style, a canvas size).
 - `--wait <seconds>`: wait longer, then take one more screenshot (to see something move).
+- `--frames <n>`: take n screenshots `--wait` seconds apart (printing `--eval` at each), to follow something moving.
 - `--port <n>`: when running two at once, give each its own port.
 
 A full tour takes about 30 s (about 10 s with `--reduced`). Desktop and phone runs can go in parallel on two ports.

@@ -6,6 +6,14 @@
 
 ## Done
 
+### The browser check saved as a skill (2026-11-28)
+
+**Request:** save the headless browser check as a skill.
+**Built** in `.claude/skills/browser-check/` (`SKILL.md`, `check.js`: serves `docs/` itself, stages landing / solar
+/ globe, desk or phone, reduced motion, picks, `--eval`; github.com answered locally), pointed to from `CLAUDE.md`.
+**Checked** by running every stage at both views and with reduced motion: the text read right, a wrong pick name
+fails with the real names listed, exit codes 0 and 1 as expected, and the server's port is free afterwards.
+
 ### Data refresh (2026-11-28)
 
 `docs/junk.bin` remade from CelesTrak's downloads of 28 November (35,549 objects, elements of 03:26 UTC); checked at

@@ -22,6 +22,9 @@ A static GitHub Pages site (<https://winuxnomacs.github.io/>): one page, plain H
   angle (`--a0`), `.sparkle` stars burst round the peak, and after `COIN_JUMP_MS` (matching the CSS) the page goes
   to GitHub. Modified or middle clicks, Enter (`detail` 0) and reduced motion go straight there. Playwright checks
   of the jump must hold back that redirect.
+- **Browser check:** the `browser-check` skill (`.claude/skills/browser-check/`) runs the page in headless Chromium,
+  through the tour to the solar system or the Earth up close, and reports the text, screenshots and console errors.
+  Use it to check every change to `docs/` that shows on the page.
 - **Motion:** every animation must stop under `prefers-reduced-motion: reduce` (in both `style.css` and
   `main.js`).
 - **Image:** `docs/assets/img/gargoyle-cutout-707.webp` and `-1414.webp` (for 2× screens) are the head with its

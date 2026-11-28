@@ -59,8 +59,9 @@ about 35,000, as tiny points, working satellites blue-white and debris, spent ro
 orange, hidden behind the Earth and dim in its shadow. About 20,000 have published orbits and start from their true
 places; the rest are on their true orbits (height, tilt and shape) at made-up places. They are sped up like the
 ISS. Buttons at the bottom right turn the clouds and the space junk off and on (the browser remembers the choice).
-The "Astronaut" button (off at first) sends a cartoon astronaut chimp floating round the Earth on a random orbit,
-a lap in about a minute and a half: it grows as it swings towards you, shrinks as it goes away, passes behind the
+The "Astronaut" button (off at first) sends a cartoon astronaut chimp floating round the Earth, always eastward
+(the way the Earth turns) from a random latitude and longitude at a random angle, a lap in about a minute and a
+half: it grows as it swings towards you, shrinks as it goes away, passes behind the
 globe and dims in the Earth's shadow. Each visit, and each time it is turned on, it takes a new orbit, sized to fit
 the screen. With "reduce motion" on, it floats still.
 "← Back" or Esc returns to the solar system.

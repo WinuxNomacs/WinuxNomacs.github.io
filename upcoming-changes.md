@@ -6,6 +6,18 @@
 
 ## Done
 
+### The astronaut chimp orbits eastward, 10% smaller (2026-11-28)
+
+**Request:** instead of a random orbit, follow the direction of the Earth's rotation, with the latitude, longitude
+and angle randomized; the chimp 10% smaller.
+**Built** in `docs/main.js` (the astronaut section): each orbit starts, at its nearest, over a random latitude and
+longitude and sets off at a random heading 15° to 165° clockwise from north, so always eastward; it is set in the
+Earth's axes turned to the camera's longitude (`chimpFrame()`), and still shrunk to fit the screen.
+`CHIMP_HEIGHT` and its screen cap went from 0.45 to 0.405.
+**Checked** with the browser-check skill, two full laps of 30 frames: in front of the Earth it moves left to right
+and behind it right to left (eastward, north up), a lap about 90 s, its scale peaking near 0.79 (0.89 before);
+reduced motion on a phone stands it still; no console errors.
+
 ### Fix: the astronaut chimp lost part of his face (2026-11-28)
 
 **Bug** (user): in the frames where the chimp turns his head (13 to 23 of 30), the grey fur on one side of his face

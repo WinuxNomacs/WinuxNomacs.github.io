@@ -84,8 +84,9 @@ A static GitHub Pages site (<https://winuxnomacs.github.io/>): one page, plain H
   checkerboard painted into the original GIF out of its frames by rebuilding it pixel by pixel, since the chimp's
   fur is the same grey; `CHIMP_FRAME`, `CHIMP_FRAMES`, `CHIMP_COLS` must
   match what it prints) round the Earth up close while its layer button (`data-layer="astronaut"`,
-  `data-default="off"`) is on. Its orbit is random, set in the camera's axes and shrunk until it fits on screen
-  (`newChimpOrbit()`); its scale follows its depth, a CSS mask cuts the Earth's disc out of it when it is farther
+  `data-default="off"`) is on. Its orbit goes eastward from a random latitude, longitude and heading
+  (`CHIMP_HEADING`), is set in the Earth's axes turned to the camera's longitude (`chimpFrame()`, so it keeps its
+  place in the view as the camera circles) and is shrunk until it fits on screen (`newChimpOrbit()`); its scale follows its depth, a CSS mask cuts the Earth's disc out of it when it is farther
   than where sight lines graze the Earth, and a `brightness` filter dims it in the shadow.
 - **Rockets:** the rockets section of `main.js` (after the globe section) launches one every 10–20 s at the Earth
   up close from `LAUNCH_SITES` (name, latitude, longitude, heading) on the side facing the camera, and names the

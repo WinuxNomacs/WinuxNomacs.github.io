@@ -59,6 +59,10 @@ about 35,000, as tiny points, working satellites blue-white and debris, spent ro
 orange, hidden behind the Earth and dim in its shadow. About 20,000 have published orbits and start from their true
 places; the rest are on their true orbits (height, tilt and shape) at made-up places. They are sped up like the
 ISS. Buttons at the bottom right turn the clouds and the space junk off and on (the browser remembers the choice).
+The "Astronaut" button (off at first) sends a cartoon astronaut chimp floating round the Earth on a random orbit,
+a lap in about a minute and a half: it grows as it swings towards you, shrinks as it goes away, passes behind the
+globe and dims in the Earth's shadow. Each visit, and each time it is turned on, it takes a new orbit, sized to fit
+the screen. With "reduce motion" on, it floats still.
 "← Back" or Esc returns to the solar system.
 
 "← Back" or Esc flies back from any point; out in the galaxy and among the nearest stars (before the dive into the
@@ -83,6 +87,8 @@ Everything the site serves is in `docs/`:
 - `assets/img/gargoyle-cutout-707.webp`, `gargoyle-cutout-1414.webp`: the head with its background cut out, at two
   sizes; high-density screens get the larger one
 - `assets/img/gargoyle-707.jpg`: the favicon
+- `assets/img/chimp-sprite.webp`: the astronaut chimp's 30 animation frames, its painted-in checkerboard cut away
+  by `tools/make-chimp.js` from the original GIF (kept out of the repo)
 - `.nojekyll`: tells GitHub Pages to serve the files as they are
 
 The site has no build step and no dependencies.

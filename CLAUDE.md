@@ -79,6 +79,13 @@ A static GitHub Pages site (<https://winuxnomacs.github.io/>): one page, plain H
   from the moment of the visit (real time under reduced motion). It loads on the first visit (`loadJunk()`); the
   note's `#junk-note` gives the counts and the data's date. The ISS and the modules docked to it are left out
   of the file, since the page draws its own ISS.
+- **Astronaut:** the astronaut section of `main.js` (after the space junk) floats `#astronaut`, a DOM element
+  over the canvas showing `docs/assets/img/chimp-sprite.webp` (made by `tools/make-chimp.js`, which cuts the
+  checkerboard painted into the original GIF out of its frames; `CHIMP_FRAME`, `CHIMP_FRAMES`, `CHIMP_COLS` must
+  match what it prints) round the Earth up close while its layer button (`data-layer="astronaut"`,
+  `data-default="off"`) is on. Its orbit is random, set in the camera's axes and shrunk until it fits on screen
+  (`newChimpOrbit()`); its scale follows its depth, a CSS mask cuts the Earth's disc out of it when it is farther
+  than where sight lines graze the Earth, and a `brightness` filter dims it in the shadow.
 - **Rockets:** the rockets section of `main.js` (after the globe section) launches one every 10–20 s at the Earth
   up close from `LAUNCH_SITES` (name, latitude, longitude, heading) on the side facing the camera, and names the
   site (`#launch-site`). `rocketPath()` makes the whole flight in the Earth's own axes once; `drawRockets()` draws

@@ -6,6 +6,24 @@
 
 ## Done
 
+### An astronaut chimp orbiting the Earth up close (2026-11-28)
+
+**Request:** at the Earth up close, an "Astronaut" button; the animated astronaut chimp (a GIF the user supplied,
+kept in `ignored/`) slowly orbits the Earth on a random orbit, larger as it comes towards the screen, smaller as
+it goes away, passing behind the Earth.
+**Decided** (user): the GIF's painted-in checkerboard is cut out by a tool in the repo; the button is off until
+pressed (remembered like the others); a close orbit, about 90 s a lap. While building, the range offered (1.5 to
+2.5 Earth radii) turned out not to fit the screen, since the globe fills most of its height: each orbit is now
+shrunk until it fits (not below 1.3 radii), and set in the camera's axes so it keeps fitting as the camera circles.
+The full-size JPEG wasn't needed (it has the same painted checkerboard); reduced motion uses the GIF's first frame.
+**Built** in `tools/make-chimp.js` (makes `docs/assets/img/chimp-sprite.webp`), `docs/main.js` (the astronaut
+section; layer buttons gained `data-default` and `onchange`), `docs/index.html` (`#astronaut`, the button),
+`docs/style.css` (`.astronaut`). The browser-check skill gained `--click` and `--frames`.
+**Checked** with the browser-check skill at 1100x750 and 390x844, 10 frames over 90 s each: it stays on screen,
+its scale swings from about 0.25 to 0.89, it is cut off by the Earth's limb when passing behind, dimmed in the
+shadow; with reduced motion it stands still on one frame; pressed again it fades out; no console errors. The
+sprite sheet was checked frame by frame over a bright background.
+
 ### The browser check saved as a skill (2026-11-28)
 
 **Request:** save the headless browser check as a skill.

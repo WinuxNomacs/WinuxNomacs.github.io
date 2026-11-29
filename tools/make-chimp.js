@@ -10,7 +10,7 @@
 // the right, x >= W - RIGHT: part of the lighter band is shifted), any mid-grey counts, as the squares do not
 // follow the pattern there; those rows cross the chimp's shoulders, not his face.
 // From the image's border it then flood-fills the pixels that match that expected grey, as well as
-// enclosed patches (between the legs) that match it over both kinds of square, drops stray specks, blurs the
+// enclosed patches (between the legs) that match it over both kinds of square or over dark squares alone, drops stray specks, blurs the
 // edge (alpha fades in over FEATHER px inside the outline), crops all frames to the box they share and lays them out in rows of COLS. With Playwright:
 //   node tools/make-chimp.js <the GIF> docs/assets/img/chimp-sprite.webp [preview.png]
 // It prints the frame size and count, which main.js's CHIMP_FRAME, CHIMP_FRAMES and CHIMP_COLS must match. The
@@ -99,7 +99,9 @@ const TOL = 20;   // how far (in grey levels) a pixel may be from the expected c
           if (i < W * (H - 1)) stack.push(i + W);
         }
         // Checkerboard trapped inside the outline (between the legs): an enclosed patch matching it over both dark
-        // and light squares. (Fur matches only over light squares, so its patches have no dark part.)
+        // and light squares, or over dark squares alone (a single dark square showing through a gap between the
+        // boots, under an arm, by the propeller's stem). Fur matches only over light squares, so its patches have
+        // too little dark part for either.
         const seen = new Uint8Array(W * H);
         for (let s = 0; s < W * H; s++) {
           if (back[s] || seen[s] || !isBack(s, true)) continue;
@@ -115,7 +117,7 @@ const TOL = 20;   // how far (in grey levels) a pixel may be from the expected c
             }
           }
           const n = patch.length;
-          if (n > 60 && dark > n * 0.2 && lit > n * 0.2) for (const i of patch) back[i] = 1;
+          if ((n > 60 && dark > n * 0.2 && lit > n * 0.2) || (n > 30 && dark > n * 0.8)) for (const i of patch) back[i] = 1;
         }
         // Crumbs of dark noise on the edge: a dark pixel with most of its neighbours cut away goes too (twice over).
         for (let pass = 0; pass < 2; pass++) {

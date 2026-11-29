@@ -6,6 +6,15 @@
 
 ## Done
 
+### The astronaut chimp's edge blurred (2026-11-28)
+
+The user asked for the chimp's edges to be blurred to hide the GIF's blemishes. `tools/make-chimp.js` now fades the
+alpha in over the `FEATHER` px (default 4, settable by env) nearest the background, by a chamfer distance, instead
+of the old one-pixel 3x3 softening; the sprite is rebuilt. Compared at 3x: 3 px already clears the jagged dark specks
+along the outline, 5 px starts thinning the black ink line and the propeller, so 4. A grey checker square left
+between the boots in some frames is not on the edge, so the fade doesn't remove it. Checked with the browser-check skill at the
+Earth up close (astronaut on), no errors.
+
 ### The astronaut chimp orbits eastward, 10% smaller (2026-11-28)
 
 **Request:** instead of a random orbit, follow the direction of the Earth's rotation, with the latitude, longitude

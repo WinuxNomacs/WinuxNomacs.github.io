@@ -82,7 +82,8 @@ A static GitHub Pages site (<https://winuxnomacs.github.io/>): one page, plain H
 - **Astronaut:** the astronaut section of `main.js` (after the space junk) floats `#astronaut`, a DOM element
   over the canvas showing `docs/assets/img/chimp-sprite.webp` (made by `tools/make-chimp.js`, which cuts the
   checkerboard painted into the original GIF out of its frames by rebuilding it pixel by pixel, since the chimp's
-  fur is the same grey; `CHIMP_FRAME`, `CHIMP_FRAMES`, `CHIMP_COLS` must
+  fur is the same grey, then fades the alpha over `FEATHER` px inside the outline to blur away the GIF's ragged
+  fringe; `CHIMP_FRAME`, `CHIMP_FRAMES`, `CHIMP_COLS` must
   match what it prints) round the Earth up close while its layer button (`data-layer="astronaut"`,
   `data-default="off"`) is on. Its orbit goes eastward from a random latitude, longitude and heading
   (`CHIMP_HEADING`), is set in the Earth's axes turned to the camera's longitude (`chimpFrame()`, so it keeps its

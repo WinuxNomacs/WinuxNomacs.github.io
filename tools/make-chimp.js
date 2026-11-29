@@ -10,8 +10,8 @@
 // the right, x >= W - RIGHT: part of the lighter band is shifted), any mid-grey counts, as the squares do not
 // follow the pattern there; those rows cross the chimp's shoulders, not his face.
 // From the image's border it then flood-fills the pixels that match that expected grey, as well as
-// enclosed patches (between the legs) that match it over both kinds of square, drops stray specks, softens the
-// edge by one pixel, crops all frames to the box they share and lays them out in rows of COLS. With Playwright:
+// enclosed patches (between the legs) that match it over both kinds of square, drops stray specks, blurs the
+// edge (alpha fades in over FEATHER px inside the outline), crops all frames to the box they share and lays them out in rows of COLS. With Playwright:
 //   node tools/make-chimp.js <the GIF> docs/assets/img/chimp-sprite.webp [preview.png]
 // It prints the frame size and count, which main.js's CHIMP_FRAME, CHIMP_FRAMES and CHIMP_COLS must match. The
 // preview shows a few frames over a bright background, to check the edges.
@@ -21,6 +21,7 @@ const [src, dst, preview] = process.argv.slice(2);
 const COLS = 6;
 const LEFT = 150; // the strip at the left that the chimp never reaches, in px
 const RIGHT = 130; // and at the right
+const FEATHER = Number(process.env.FEATHER || 4); // how far in from the outline the edge fades, in px
 const TOL = 20;   // how far (in grey levels) a pixel may be from the expected checkerboard and still be background
 (async () => {
   const b = await chromium.launch();
@@ -29,7 +30,7 @@ const TOL = 20;   // how far (in grey levels) a pixel may be from the expected c
     // ImageDecoder needs a secure page.
     await p.route('https://local.test/', (r) => r.fulfill({ contentType: 'text/html', body: '<body style="margin:0"></body>' }));
     await p.goto('https://local.test/');
-    const r = await p.evaluate(async ([data, COLS, LEFT, RIGHT, TOL, wantPreview]) => {
+    const r = await p.evaluate(async ([data, COLS, LEFT, RIGHT, TOL, FEATHER, wantPreview]) => {
       const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
       const dec = new ImageDecoder({ data: bytes, type: 'image/gif' });
       await dec.tracks.ready;
@@ -150,16 +151,29 @@ const TOL = 20;   // how far (in grey levels) a pixel may be from the expected c
         const biggest = Math.max(...sizes);
         const alpha = new Float32Array(W * H);
         for (let i = 0; i < W * H; i++) alpha[i] = !back[i] && sizes[comp[i]] > biggest * 0.01 ? 1 : 0;
-        // Soften the edge: an edge pixel's alpha is the share of its 3x3 neighbourhood that is chimp.
+        // Blur the edge: alpha fades in over the FEATHER pixels nearest the background (a 3-4 chamfer distance,
+        // so the fade is round), which hides the checkerboard specks and the ragged GIF fringe along the outline.
+        const dist = new Float32Array(W * H);
+        for (let i = 0; i < W * H; i++) dist[i] = alpha[i] ? 1e9 : 0;
+        const relax = (i, x, y, dx, dy, w) => {
+          const xx = x + dx, yy = y + dy;
+          const o = xx < 0 || yy < 0 || xx >= W || yy >= H ? 0 : dist[yy * W + xx];
+          if (o + w < dist[i]) dist[i] = o + w;
+        };
         for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
           const i = y * W + x;
-          let sum = 0, cnt = 0;
-          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-            const xx = x + dx, yy = y + dy;
-            if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
-            sum += alpha[yy * W + xx]; cnt++;
-          }
-          const a = alpha[i] ? sum / cnt : 0;
+          if (!dist[i]) continue;
+          relax(i, x, y, -1, 0, 3); relax(i, x, y, 0, -1, 3); relax(i, x, y, -1, -1, 4); relax(i, x, y, 1, -1, 4);
+        }
+        for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
+          const i = y * W + x;
+          if (!dist[i]) continue;
+          relax(i, x, y, 1, 0, 3); relax(i, x, y, 0, 1, 3); relax(i, x, y, 1, 1, 4); relax(i, x, y, -1, 1, 4);
+        }
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const i = y * W + x;
+          const t = Math.min(1, (dist[i] / 3 - 0.5) / FEATHER);
+          const a = t > 0 ? t * t * (3 - 2 * t) : 0;
           d[i * 4 + 3] = Math.round(a * 255);
           if (a > 0) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
         }
@@ -180,7 +194,7 @@ const TOL = 20;   // how far (in grey levels) a pixel may be from the expected c
         }
       }
       return { n, W, H, crop: [x0, y0, fw, fh], looseRows, webp };
-    }, [fs.readFileSync(src).toString('base64'), COLS, LEFT, RIGHT, TOL, Boolean(preview)]);
+    }, [fs.readFileSync(src).toString('base64'), COLS, LEFT, RIGHT, TOL, FEATHER, Boolean(preview)]);
     const buf = Buffer.from(r.webp.split(',')[1], 'base64');
     fs.writeFileSync(dst, buf);
     if (preview) await p.screenshot({ path: preview, fullPage: true });

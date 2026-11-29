@@ -6,6 +6,14 @@
 
 ## Done
 
+### Fix: grey squares left in the astronaut chimp's gaps (2026-11-28)
+
+The user asked for the grey square between the boots to go. It was one dark checker square showing through a gap,
+so the enclosed-patch rule (which wanted both dark and light squares) kept it. `tools/make-chimp.js` now also
+removes an enclosed patch over 30 px that lies 80% or more on dark squares. In 12 of the 30 frames that took such
+squares: between the boots, under the arm, between the legs, in a glove, by the propeller's stem. All were checked
+zoomed against the old sprite, and none were suit or fur. Sprite rebuilt; browser check at the Earth up close, no errors.
+
 ### The astronaut chimp's edge blurred (2026-11-28)
 
 The user asked for the chimp's edges to be blurred to hide the GIF's blemishes. `tools/make-chimp.js` now fades the
